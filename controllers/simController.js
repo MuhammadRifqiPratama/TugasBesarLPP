@@ -88,7 +88,7 @@ exports.jalankan = async (req, res, next) => {
     });
 
     res.render('results', {
-      title: 'Hasil Simulasi', player, skenario, pemain, spt, edd, skor, badge, advisor,
+      title: 'Hasil Simulasi', playerId, skenarioId, pemain, spt, edd, skor, badge, advisor,
     });
   } catch (err) {
     next(err);

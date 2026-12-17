@@ -5,5 +5,6 @@ const router = express.Router();
 
 router.get('/', simController.tampilForm);
 router.post('/', simController.jalankan);
+router.post('/run', simController.jalankan);
 
-module.exports = router; // di app.js: app.use('/simulasi', simRoutes)
+module.exports = router;

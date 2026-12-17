@@ -1,0 +1,228 @@
+<%
+  const daftarPlayer = typeof players !== 'undefined' ? players : [];
+  const daftarLeaderboard = typeof leaderboard !== 'undefined' ? leaderboard : [];
+  const opsiDepartemen = ['PPIC', 'Produksi', 'Quality Control', 'Warehouse', 'Maintenance'];
+  const skorTertinggiGlobal = daftarLeaderboard.length > 0
+    ? Number(daftarLeaderboard[0].skor_efisiensi).toFixed(1) + '%'
+    : '0%';
+%>
+
+<!-- HERO SECTION -->
+<section class="hero-editorial p-4 p-lg-5 mb-5 d-flex align-items-end">
+  <div class="row w-100 align-items-end g-4">
+    <div class="col-lg-8">
+      <span class="eyebrow-label mb-3">01 / Industrial Scheduling Simulator</span>
+      <h1 class="font-display display-4 fw-bold text-white mb-3" style="line-height: 1.05;">
+        Optimalkan Antrean Mesin.<br>Kuasai Algoritma SPT.
+      </h1>
+      <p class="text-secondary mb-4" style="max-width: 560px;">
+        Susun urutan pengerjaan pesanan produksi untuk menekan <em>Mean Flow Time</em> dan keterlambatan. Bandingkan strategi Anda secara langsung melawan hasil optimal matematis dan analisis AI Advisor.
+      </p>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="/simulation" class="btn btn-pill-light">Jalankan Simulasi</a>
+        <a href="#manajer" class="btn btn-pill-outline">Kelola Manajer</a>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="stat-glass p-3 p-md-4">
+        <div class="row text-center g-3">
+          <div class="col-6 border-end" style="border-color: var(--border-subtle) !important;">
+            <div class="font-display fs-2 fw-bold text-white"><%= daftarPlayer.length %></div>
+            <div class="eyebrow-label" style="font-size: 0.65rem;">Manajer Aktif</div>
+          </div>
+          <div class="col-6">
+            <div class="font-display fs-2 fw-bold text-white"><%= skorTertinggiGlobal %></div>
+            <div class="eyebrow-label" style="font-size: 0.65rem;">Rekor Efisiensi</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BENTO GRID: FORM TAMBAH + LEADERBOARD -->
+<section id="leaderboard" class="row g-4 mb-5">
+  <!-- Create Player -->
+  <div class="col-lg-4">
+    <div class="surface-card p-4 h-100 d-flex flex-column justify-content-between">
+      <div>
+        <span class="eyebrow-label mb-2">02 / Registrasi</span>
+        <h4 class="font-display fw-bold text-white mb-1">Profil Manajer Baru</h4>
+        <p class="text-secondary small mb-4">Buat identitas manajer sebelum memulai tantangan lantai produksi.</p>
+
+        <form action="/players/add" method="POST">
+          <div class="mb-3">
+            <label for="namaManajer" class="form-label small text-secondary">Nama Manajer</label>
+            <input type="text" class="form-control form-control-dark" id="namaManajer" name="nama_manajer" placeholder="Contoh: Raka Pratama" required>
+          </div>
+          <div class="mb-4">
+            <label for="departemen" class="form-label small text-secondary">Departemen</label>
+            <select class="form-select form-select-dark" id="departemen" name="departemen" required>
+              <% opsiDepartemen.forEach(dep => { %>
+                <option value="<%= dep %>"><%= dep %></option>
+              <% }) %>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-pill-light w-100">Simpan Profil</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top 5 Leaderboard -->
+  <div class="col-lg-8">
+    <div class="surface-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-start mb-4">
+        <div>
+          <span class="eyebrow-label mb-2">03 / Papan Peringkat</span>
+          <h4 class="font-display fw-bold text-white mb-0">Top 5 Efisiensi Tertinggi</h4>
+        </div>
+        <span class="badge rounded-pill border border-secondary text-secondary px-3 py-2 fw-normal">LIVE RANKING</span>
+      </div>
+
+      <% if (daftarLeaderboard.length === 0) { %>
+        <div class="text-center text-secondary py-5 border rounded-3" style="border-color: var(--border-subtle) !important; border-style: dashed !important;">
+          Belum ada catatan simulasi. Tambahkan manajer dan jalankan simulasi pertama Anda.
+        </div>
+      <% } else { %>
+        <div class="table-responsive">
+          <table class="table table-editorial table-hover">
+            <thead>
+              <tr>
+                <th style="width: 64px;">#</th>
+                <th>Manajer</th>
+                <th>Skenario</th>
+                <th class="text-end">Efisiensi</th>
+                <th class="text-end">Badge</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% daftarLeaderboard.forEach((entry, idx) => { %>
+                <%
+                  const rankClass = idx === 0 ? 'rank-1' : idx === 1 ? 'rank-2' : idx === 2 ? 'rank-3' : '';
+                  const namaPemain = entry.Player ? entry.Player.nama_manajer : 'Manajer Dihapus';
+                  const depPemain = entry.Player ? entry.Player.departemen : '-';
+                %>
+                <tr>
+                  <td><span class="rank-num <%= rankClass %>">0<%= idx + 1 %></span></td>
+                  <td>
+                    <div class="fw-semibold text-white"><%= namaPemain %></div>
+                    <div class="text-secondary small"><%= depPemain %></div>
+                  </td>
+                  <td class="text-secondary"><%= entry.skenario %></td>
+                  <td class="text-end font-mono-code fw-semibold text-white"><%= Number(entry.skor_efisiensi).toFixed(1) %>%</td>
+                  <td class="text-end">
+                    <span class="badge rounded-pill bg-light bg-opacity-10 text-light border border-secondary fw-normal px-3 py-1">
+                      <%= entry.badge_diraih %>
+                    </span>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</section>
+
+<!-- DAFTAR MANAJER (READ, UPDATE, DELETE) -->
+<section id="manajer" class="surface-card p-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+    <div>
+      <span class="eyebrow-label mb-2">04 / Database Sequelize</span>
+      <h4 class="font-display fw-bold text-white mb-0">Daftar Manajer Produksi</h4>
+    </div>
+    <div class="text-secondary small">Total terdaftar: <strong class="text-white"><%= daftarPlayer.length %></strong></div>
+  </div>
+
+  <% if (daftarPlayer.length === 0) { %>
+    <div class="text-center text-secondary py-5 border rounded-3" style="border-color: var(--border-subtle) !important; border-style: dashed !important;">
+      Belum ada data manajer. Silakan isi form <strong>Profil Manajer Baru</strong> di atas.
+    </div>
+  <% } else { %>
+    <div class="table-responsive">
+      <table class="table table-editorial table-hover">
+        <thead>
+          <tr>
+            <th>Manajer</th>
+            <th>Departemen</th>
+            <th>Level Tier</th>
+            <th class="text-center">Sesi Main</th>
+            <th class="text-end">Skor Terbaik</th>
+            <th class="text-end">Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% daftarPlayer.forEach(player => { %>
+            <%
+              const logs = player.SimulationLogs || [];
+              const skorTerbaik = logs.length > 0
+                ? Math.max(...logs.map(l => Number(l.skor_efisiensi)))
+                : null;
+            %>
+            <tr>
+              <td class="fw-semibold text-white"><%= player.nama_manajer %></td>
+              <td><span class="text-secondary"><%= player.departemen %></span></td>
+              <td><span class="badge rounded-pill border border-secondary text-secondary fw-normal px-2 py-1"><%= player.level_tier %></span></td>
+              <td class="text-center font-mono-code"><%= logs.length %></td>
+              <td class="text-end font-mono-code">
+                <% if (skorTerbaik !== null) { %>
+                  <span class="text-white fw-semibold"><%= skorTerbaik.toFixed(1) %>%</span>
+                <% } else { %>
+                  <span class="text-secondary">&mdash;</span>
+                <% } %>
+              </td>
+              <td class="text-end">
+                <div class="d-inline-flex gap-2">
+                  <a href="/simulation?playerId=<%= player.id %>" class="btn btn-pill-light btn-sm px-3 py-1">Main</a>
+                  <button type="button" class="btn btn-pill-outline btn-sm px-3 py-1" data-bs-toggle="modal" data-bs-target="#editModal-<%= player.id %>">
+                    Edit
+                  </button>
+                  <form action="/players/delete/<%= player.id %>" method="POST" onsubmit="return confirm('Hapus profil <%= player.nama_manajer %> beserta seluruh riwayat simulasinya?');">
+                    <button type="submit" class="btn btn-sm rounded-pill px-3 py-1 border border-danger text-danger bg-transparent">Hapus</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</section>
+
+<!-- MODAL EDIT MANAJER -->
+<% daftarPlayer.forEach(player => { %>
+  <div class="modal fade modal-dark" id="editModal-<%= player.id %>" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <form action="/players/edit/<%= player.id %>" method="POST">
+          <div class="modal-header">
+            <h5 class="modal-title font-display fw-bold">Edit Profil Manajer</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
+          </div>
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label small text-secondary">Nama Manajer</label>
+              <input type="text" class="form-control form-control-dark" name="nama_manajer" value="<%= player.nama_manajer %>" required>
+            </div>
+            <div class="mb-2">
+              <label class="form-label small text-secondary">Departemen</label>
+              <select class="form-select form-select-dark" name="departemen" required>
+                <% opsiDepartemen.forEach(dep => { %>
+                  <option value="<%= dep %>" <%= player.departemen === dep ? 'selected' : '' %>><%= dep %></option>
+                <% }) %>
+              </select>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-pill-outline btn-sm px-3" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-pill-light btn-sm px-4">Simpan Perubahan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+<% }) %>

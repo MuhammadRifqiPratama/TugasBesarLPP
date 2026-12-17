@@ -1,0 +1,526 @@
+:root {
+  --bg-page: #ffffff;
+  --surface-card: #ffffff;
+  --surface-soft: #f5f7f9;
+  --surface-subtle: #edf1f5;
+  --ink-900: #111315;
+  --ink-700: #334155;
+  --ink-500: #64748b;
+  --line-soft: #e4e9ef;
+  --lime: #b9f82b;
+  --lime-hover: #a7ea18;
+  --lime-soft: #effdd0;
+  --dark-card: #111315;
+  --emerald: #059669;
+  --amber: #d97706;
+  --danger: #dc2626;
+  --radius-xl: 28px;
+  --radius-lg: 22px;
+  --radius-md: 14px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--bg-page);
+  color: var(--ink-900);
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.55;
+}
+
+.font-display {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.font-mono-code {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+/* =========================================
+   NAVBAR CLEAN EDITORIAL
+   ========================================= */
+.navbar-greenova {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line-soft);
+  padding: 0.9rem 0;
+}
+
+.brand-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background-color: var(--lime);
+  color: var(--ink-900);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.95rem;
+}
+
+.navbar-greenova .navbar-brand {
+  color: var(--ink-900);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  font-size: 1.15rem;
+}
+
+.navbar-greenova .nav-link {
+  color: var(--ink-700);
+  font-weight: 500;
+  font-size: 0.92rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.navbar-greenova .nav-link:hover,
+.navbar-greenova .nav-link.active {
+  color: var(--ink-900);
+  background-color: var(--surface-soft);
+}
+
+/* =========================================
+   EYEBROW LABEL (DOT LIME + CAPS)
+   ========================================= */
+.eyebrow-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-500);
+}
+
+.eyebrow-label::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--lime);
+  box-shadow: 0 0 0 2px rgba(17, 19, 21, 0.12);
+  flex-shrink: 0;
+}
+
+/* =========================================
+   HERO & PAGE BANNERS (ROUNDED PHOTO + SKY/SLATE OVERLAY)
+   ========================================= */
+.hero-editorial,
+.banner-simulation,
+.banner-results {
+  position: relative;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  color: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
+}
+
+.hero-editorial {
+  min-height: 390px;
+  background:
+    linear-gradient(105deg, rgba(13, 27, 46, 0.74) 0%, rgba(19, 49, 84, 0.46) 55%, rgba(15, 35, 62, 0.22) 100%),
+    url('/images/hero-factory.jpg') center/cover no-repeat,
+    linear-gradient(135deg, #1b4d7e 0%, #3a7ca5 55%, #16324f 100%);
+}
+
+.banner-simulation {
+  background:
+    linear-gradient(105deg, rgba(13, 27, 46, 0.78) 0%, rgba(20, 52, 88, 0.5) 60%, rgba(15, 35, 62, 0.28) 100%),
+    url('/images/sim-banner.jpg') center/cover no-repeat,
+    linear-gradient(135deg, #173a5e 0%, #2c6291 60%, #10253b 100%);
+}
+
+.banner-results {
+  background:
+    linear-gradient(105deg, rgba(13, 27, 46, 0.82) 0%, rgba(19, 49, 84, 0.56) 60%, rgba(15, 35, 62, 0.34) 100%),
+    url('/images/result-bg.jpg') center/cover no-repeat,
+    linear-gradient(135deg, #12263a 0%, #244f75 60%, #0f1d2c 100%);
+}
+
+.hero-editorial .eyebrow-label,
+.banner-simulation .eyebrow-label,
+.banner-results .eyebrow-label {
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.hero-editorial .text-secondary,
+.banner-simulation .text-secondary,
+.banner-results .text-secondary {
+  color: rgba(241, 245, 249, 0.85) !important;
+}
+
+.hero-editorial h1 {
+  font-size: clamp(2.1rem, 4.2vw, 3.35rem);
+  font-weight: 800;
+}
+
+.stat-glass {
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: var(--radius-lg);
+  color: #ffffff;
+}
+
+/* =========================================
+   BUTTONS (SIGNATURE LIME PILL & OUTLINE PILL)
+   ========================================= */
+.btn-pill-light {
+  background-color: var(--lime);
+  color: var(--ink-900);
+  border: 1px solid var(--lime);
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.92rem;
+  padding: 0.62rem 1.4rem;
+  transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-pill-light:hover,
+.btn-pill-light:focus {
+  background-color: var(--lime-hover);
+  border-color: var(--lime-hover);
+  color: var(--ink-900);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(185, 248, 43, 0.35);
+}
+
+.btn-pill-outline {
+  background-color: transparent;
+  color: var(--ink-900);
+  border: 1.5px solid #cbd5e1;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.92rem;
+  padding: 0.6rem 1.35rem;
+  transition: all 0.2s ease;
+}
+
+.btn-pill-outline:hover {
+  background-color: var(--ink-900);
+  border-color: var(--ink-900);
+  color: #ffffff;
+}
+
+/* Outline button di atas banner foto */
+.hero-editorial .btn-pill-outline,
+.banner-simulation .btn-pill-outline,
+.banner-results .btn-pill-outline {
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.55);
+  background-color: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(8px);
+}
+
+.hero-editorial .btn-pill-outline:hover,
+.banner-simulation .btn-pill-outline:hover,
+.banner-results .btn-pill-outline:hover {
+  background-color: #ffffff;
+  border-color: #ffffff;
+  color: var(--ink-900);
+}
+
+.btn-pill-dark {
+  background-color: var(--ink-900);
+  color: #ffffff;
+  border: 1px solid var(--ink-900);
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.92rem;
+  padding: 0.62rem 1.4rem;
+  transition: all 0.2s ease;
+}
+
+.btn-pill-dark:hover {
+  background-color: #272c33;
+  color: #ffffff;
+}
+
+/* =========================================
+   CARDS & BENTO BLOCKS
+   ========================================= */
+.surface-card {
+  background-color: var(--surface-card);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.035);
+}
+
+.surface-soft-card {
+  background-color: var(--surface-soft);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-lg);
+}
+
+/* Kartu sorotan Lime khas Greenova (untuk SPT Optimal) */
+.card-lime {
+  background-color: var(--lime);
+  border: 1px solid #a8e81d;
+  border-radius: var(--radius-lg);
+  color: var(--ink-900);
+  box-shadow: 0 10px 28px rgba(185, 248, 43, 0.28);
+}
+
+.card-lime .eyebrow-label {
+  color: rgba(17, 19, 21, 0.72);
+}
+
+.card-lime .eyebrow-label::before {
+  background-color: var(--ink-900);
+  box-shadow: none;
+}
+
+.card-lime .text-muted-lime {
+  color: rgba(17, 19, 21, 0.72);
+}
+
+/* Panel AI Advisor — selaras warna template terang */
+.ai-panel {
+  background-color: var(--surface-soft);
+  color: var(--ink-900);
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--line-soft);
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.035);
+}
+
+.ai-panel .eyebrow-label {
+  color: var(--ink-500);
+}
+
+.ai-panel .eyebrow-label::before {
+  background-color: var(--lime);
+  box-shadow: 0 0 0 2px rgba(17, 19, 21, 0.12);
+}
+
+.ai-panel .text-white,
+.ai-panel .text-light {
+  color: var(--ink-900) !important;
+}
+
+.ai-panel .opacity-75 {
+  color: var(--ink-500);
+  opacity: 1 !important;
+}
+
+/* =========================================
+   KOMPATIBILITAS OTOMATIS UNTUK views/home.ejs
+   (Mengubah utility class gelap lama agar terbaca di tema terang)
+   ========================================= */
+.surface-card .text-white,
+.surface-card .text-light,
+.modal-content .text-white,
+.modal-content .text-light {
+  color: var(--ink-900) !important;
+}
+
+.surface-card .text-secondary,
+.modal-content .text-secondary {
+  color: var(--ink-500) !important;
+}
+
+.surface-card .border-secondary {
+  border-color: var(--line-soft) !important;
+}
+
+.surface-card .badge.bg-light {
+  background-color: var(--surface-subtle) !important;
+  color: var(--ink-900) !important;
+  border: 1px solid var(--line-soft);
+}
+
+/* Ubah kotak & badge bg-dark di dalam kartu mengikuti warna template */
+.surface-card .bg-dark,
+.surface-card .text-bg-dark,
+.surface-card .bg-black {
+  background-color: var(--surface-soft) !important;
+  color: var(--ink-900) !important;
+  border: 1px solid var(--line-soft) !important;
+}
+
+.surface-card .badge.bg-dark,
+.surface-card .badge.text-bg-dark {
+  background-color: var(--surface-subtle) !important;
+  color: var(--ink-900) !important;
+  border: 1px solid var(--line-soft) !important;
+}
+
+.modal-content,
+.modal-content.bg-dark {
+  background-color: #ffffff !important;
+  color: var(--ink-900) !important;
+  border: 1px solid var(--line-soft) !important;
+  border-radius: var(--radius-lg) !important;
+}
+
+.modal-content .btn-close-white {
+  filter: none !important;
+}
+
+/* =========================================
+   FORM & INPUTS (LIGHT CLEAN STYLE)
+   ========================================= */
+.form-control-dark,
+.form-select-dark {
+  background-color: var(--surface-soft);
+  border: 1.5px solid var(--line-soft);
+  color: var(--ink-900);
+  border-radius: var(--radius-md);
+  padding: 0.68rem 0.95rem;
+  font-size: 0.95rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.form-control-dark::placeholder {
+  color: #94a3b8;
+}
+
+.form-control-dark:focus,
+.form-select-dark:focus {
+  background-color: #ffffff;
+  border-color: var(--ink-900);
+  color: var(--ink-900);
+  box-shadow: 0 0 0 3px rgba(185, 248, 43, 0.45);
+}
+
+/* =========================================
+   JOB CHIPS (INTERAKTIF KLIK CEPAT)
+   ========================================= */
+.job-chip {
+  background-color: var(--surface-soft);
+  color: var(--ink-900);
+  border: 1.5px solid var(--line-soft);
+  border-radius: 999px;
+  padding: 0.45rem 0.95rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.job-chip:hover {
+  border-color: var(--ink-900);
+  background-color: #ffffff;
+}
+
+.job-chip.selected {
+  background-color: var(--lime);
+  border-color: var(--ink-900);
+  color: var(--ink-900);
+  box-shadow: 0 4px 12px rgba(185, 248, 43, 0.35);
+}
+
+/* =========================================
+   TABEL EDITORIAL TERANG
+   ========================================= */
+.table-editorial {
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--ink-900);
+  --bs-table-border-color: var(--line-soft);
+  margin-bottom: 0;
+  vertical-align: middle;
+}
+
+.table-editorial thead th {
+  font-size: 0.73rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+  color: var(--ink-500);
+  background-color: var(--surface-soft);
+  border-bottom: 1px solid var(--line-soft);
+  padding: 0.78rem 0.85rem;
+}
+
+.table-editorial thead th:first-child {
+  border-top-left-radius: 12px;
+  border-bottom-left-radius: 12px;
+}
+
+.table-editorial thead th:last-child {
+  border-top-right-radius: 12px;
+  border-bottom-right-radius: 12px;
+}
+
+.table-editorial tbody td {
+  padding: 0.88rem 0.85rem;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.table-editorial tbody tr:hover {
+  background-color: #fafcfd;
+}
+
+.table-editorial tbody tr.row-late {
+  background-color: #fff5f5;
+}
+
+.table-editorial tbody tr.row-optimal-ok {
+  background-color: #f6fee8;
+}
+
+/* =========================================
+   SKOR, PROGRESS BAR & BADGE PEMBANDING
+   ========================================= */
+.score-giant {
+  font-size: clamp(2.6rem, 5vw, 3.8rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.score-high { color: var(--lime); }
+.score-mid  { color: #ffffff; }
+.score-low  { color: #fbbf24; }
+
+.progress-track {
+  height: 10px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.18);
+  overflow: hidden;
+}
+
+.progress-bar.bar-high { background-color: var(--lime); }
+.progress-bar.bar-mid  { background-color: #ffffff; }
+.progress-bar.bar-low  { background-color: #fbbf24; }
+
+.badge-lime {
+  background-color: var(--lime);
+  color: var(--ink-900);
+  font-weight: 700;
+}
+
+.badge-spt {
+  background-color: var(--lime-soft);
+  color: #365314;
+  border: 1px solid #bef264;
+  font-weight: 700;
+}
+
+.badge-edd {
+  background-color: #e0f2fe;
+  color: #075985;
+  border: 1px solid #bae6fd;
+  font-weight: 700;
+}
+
+.text-spt { color: var(--emerald); }
+.text-spt-hero { color: var(--lime); }
+.text-edd { color: #0284c7; }
+
+.card-spt { border-color: #bef264; }
+.card-edd { border-color: #bae6fd; }
+
+.footer-greenova {
+  border-top: 1px solid var(--line-soft);
+  background-color: var(--surface-soft);
+  color: var(--ink-500);
+}

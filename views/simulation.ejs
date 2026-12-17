@@ -1,0 +1,230 @@
+<%
+  const daftarPlayer = typeof players !== 'undefined' && Array.isArray(players) ? players : [];
+  const listSkenario = typeof daftarSkenario !== 'undefined' && Array.isArray(daftarSkenario) ? daftarSkenario : [];
+  const skenarioAktif = typeof skenario !== 'undefined' && skenario
+    ? skenario
+    : (listSkenario.length > 0 ? listSkenario[0] : null);
+  const playerTerpilih = typeof playerId !== 'undefined' && playerId !== null ? String(playerId) : '';
+  const pesanError = typeof error !== 'undefined' && error ? error : null;
+  const daftarJob = skenarioAktif && Array.isArray(skenarioAktif.jobs) ? skenarioAktif.jobs : [];
+%>
+
+<!-- HEADER BANNER -->
+<section class="banner-simulation p-4 p-lg-5 mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
+    <div>
+      <span class="eyebrow-label mb-2">Arena Simulasi / Input Penjadwalan</span>
+      <h1 class="font-display fw-bold text-white mb-2">Susun Prioritas Mesin</h1>
+      <p class="text-secondary mb-0" style="max-width: 560px;">
+        Evaluasi waktu proses (<span class="font-mono-code">p<sub>i</sub></span>) dan batas waktu (<span class="font-mono-code">d<sub>i</sub></span>) tiap pesanan, lalu tentukan urutan pengerjaan paling efisien.
+      </p>
+    </div>
+    <a href="/" class="btn btn-pill-outline btn-sm px-4">&larr; Kembali ke Lobby</a>
+  </div>
+</section>
+
+<% if (pesanError) { %>
+  <div class="surface-card p-3 px-4 mb-4 border-danger">
+    <div class="fw-bold text-danger small text-uppercase mb-1">Input Tidak Valid</div>
+    <div class="text-dark"><%= pesanError %></div>
+  </div>
+<% } %>
+
+<% if (daftarPlayer.length === 0) { %>
+  <div class="surface-card p-4 border-warning">
+    <h5 class="font-display fw-bold mb-2">Profil Manajer Belum Tersedia</h5>
+    <p class="text-secondary mb-3">Tambahkan minimal satu profil manajer terlebih dahulu agar hasil simulasi dapat dicatat ke database.</p>
+    <a href="/" class="btn btn-pill-light btn-sm px-4">Buat Profil di Lobby</a>
+  </div>
+<% } else if (!skenarioAktif) { %>
+  <div class="surface-card p-4 border-danger">
+    <h5 class="font-display fw-bold mb-2">Skenario Tidak Ditemukan</h5>
+    <p class="text-secondary mb-0">Pastikan <code>data/skenario.json</code> berisi daftar skenario dan <code>simController.tampilForm</code> mengirim variabel <code>daftarSkenario</code> serta <code>skenario</code>.</p>
+  </div>
+<% } else { %>
+
+  <!-- BAR PEMILIH SKENARIO -->
+  <div class="surface-soft-card p-4 mb-4">
+    <form action="/simulation" method="GET" class="row g-3 align-items-end">
+      <input type="hidden" id="hiddenPlayerId" name="playerId" value="<%= playerTerpilih %>">
+      <div class="col-md-9">
+        <label for="pilihSkenario" class="eyebrow-label mb-2">Pilih Skenario Lantai Produksi</label>
+        <select id="pilihSkenario" name="skenarioId" class="form-select form-select-dark" onchange="this.form.submit()">
+          <% listSkenario.forEach(sc => { %>
+            <option value="<%= sc.id %>" <%= String(sc.id) === String(skenarioAktif.id) ? 'selected' : '' %>>
+              <%= sc.nama %><%= sc.mesin && sc.mesin.nama ? ' — ' + sc.mesin.nama : '' %>
+            </option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <button type="submit" class="btn btn-pill-dark w-100">Muat Skenario</button>
+      </div>
+    </form>
+
+    <% if (skenarioAktif.mesin) { %>
+      <div class="d-flex flex-wrap gap-2 align-items-center mt-3 small text-secondary">
+        <span class="badge rounded-pill badge-lime font-mono-code px-3 py-1">
+          <%= skenarioAktif.mesin.id %>
+        </span>
+        <span>Mesin aktif: <strong class="text-dark"><%= skenarioAktif.mesin.nama %></strong> &middot; Satu mesin, seluruh job tersedia di jam ke-0 (tanpa setup time).</span>
+      </div>
+    <% } %>
+  </div>
+
+  <!-- WORKSPACE 2 KOLOM -->
+  <div class="row g-4">
+    <!-- Daftar Job Order -->
+    <div class="col-lg-7">
+      <div class="surface-card p-4 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3 gap-2">
+          <div>
+            <span class="eyebrow-label mb-1">01 / Daftar Pesanan</span>
+            <h4 class="font-display fw-bold mb-0"><%= skenarioAktif.nama %></h4>
+          </div>
+          <span class="badge rounded-pill badge-spt font-mono-code px-3 py-2">
+            <%= daftarJob.length %> JOBS
+          </span>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-editorial">
+            <thead>
+              <tr>
+                <th>Kode</th>
+                <th>Nama Pesanan</th>
+                <th class="text-end">Waktu Proses (p<sub>i</sub>)</th>
+                <th class="text-end">Due Date (d<sub>i</sub>)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% daftarJob.forEach(job => { %>
+                <tr>
+                  <td><span class="badge rounded-pill bg-dark text-white font-mono-code px-2 py-1"><%= job.id %></span></td>
+                  <td class="fw-semibold"><%= job.nama %></td>
+                  <td class="text-end font-mono-code fw-semibold"><%= job.waktuProses %> jam</td>
+                  <td class="text-end font-mono-code text-secondary"><%= job.dueDate %> jam</td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Form Penyusun Urutan -->
+    <div class="col-lg-5">
+      <div class="surface-card p-4 h-100">
+        <span class="eyebrow-label mb-1">02 / Eksekusi Strategi</span>
+        <h4 class="font-display fw-bold mb-3">Tentukan Urutan Job</h4>
+
+        <form action="/simulation" method="POST">
+          <input type="hidden" name="skenarioId" value="<%= skenarioAktif.id %>">
+
+          <div class="mb-3">
+            <label for="playerId" class="form-label small fw-semibold text-secondary">Manajer Bertugas</label>
+            <select id="playerId" name="playerId" class="form-select form-select-dark" required>
+              <% daftarPlayer.forEach(player => { %>
+                <%
+                  const labelNama = player.nama_manajer || player.username || ('Player #' + player.id);
+                  const labelDep = player.departemen ? ' — ' + player.departemen : '';
+                %>
+                <option value="<%= player.id %>" <%= String(player.id) === playerTerpilih ? 'selected' : '' %>>
+                  <%= labelNama %><%= labelDep %>
+                </option>
+              <% }) %>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold text-secondary d-block mb-2">Klik Cepat Kode Job (klik ulang untuk batal):</label>
+            <div class="d-flex flex-wrap gap-2" id="chipContainer">
+              <% daftarJob.forEach(job => { %>
+                <button type="button" class="job-chip font-mono-code" data-id="<%= job.id %>">
+                  <%= job.id %> <span class="opacity-75">(<%= job.waktuProses %>j)</span>
+                </button>
+              <% }) %>
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <label for="urutanInput" class="form-label small fw-semibold text-secondary mb-0">Urutan Final Anda</label>
+              <button type="button" id="resetUrutanBtn" class="btn btn-link btn-sm p-0 text-secondary text-decoration-none fw-semibold">Reset</button>
+            </div>
+            <input
+              type="text"
+              class="form-control form-control-dark font-mono-code"
+              id="urutanInput"
+              name="urutan"
+              placeholder="<%= daftarJob.map(j => j.id).join(',') %>"
+              required
+            >
+            <div class="form-text text-secondary">
+              Masukkan seluruh <%= daftarJob.length %> kode job dipisahkan koma (contoh: <span class="font-mono-code"><%= daftarJob.map(j => j.id).join(',') %></span>).
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-pill-light w-100 py-2">
+            Hitung Performa &amp; Analisis SPT &rarr;
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const input = document.getElementById('urutanInput');
+      const chips = document.querySelectorAll('.job-chip');
+      const resetBtn = document.getElementById('resetUrutanBtn');
+      const playerSelect = document.getElementById('playerId');
+      const hiddenPlayerId = document.getElementById('hiddenPlayerId');
+
+      if (playerSelect && hiddenPlayerId) {
+        hiddenPlayerId.value = playerSelect.value;
+        playerSelect.addEventListener('change', () => {
+          hiddenPlayerId.value = playerSelect.value;
+        });
+      }
+
+      function parseOrder() {
+        return input.value
+          .split(',')
+          .map(item => item.trim().toUpperCase())
+          .filter(Boolean);
+      }
+
+      function syncChips() {
+        const chosen = parseOrder();
+        chips.forEach(chip => {
+          const code = chip.dataset.id.toUpperCase();
+          chip.classList.toggle('selected', chosen.includes(code));
+        });
+      }
+
+      chips.forEach(chip => {
+        chip.addEventListener('click', () => {
+          const code = chip.dataset.id.toUpperCase();
+          const chosen = parseOrder();
+          const idx = chosen.indexOf(code);
+          if (idx === -1) {
+            chosen.push(code);
+          } else {
+            chosen.splice(idx, 1);
+          }
+          input.value = chosen.join(',');
+          syncChips();
+        });
+      });
+
+      input.addEventListener('input', syncChips);
+
+      resetBtn.addEventListener('click', () => {
+        input.value = '';
+        syncChips();
+        input.focus();
+      });
+    })();
+  </script>
+<% } %>

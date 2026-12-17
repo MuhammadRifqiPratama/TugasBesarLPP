@@ -1,0 +1,377 @@
+<%
+  const namaManajer = typeof player !== 'undefined' && player
+    ? (player.nama_manajer || player.username || 'Manajer')
+    : 'Manajer';
+  const departemen = typeof player !== 'undefined' && player && player.departemen ? player.departemen : '';
+  const namaSkenario = typeof skenario !== 'undefined' && skenario ? (skenario.nama || '-') : '-';
+  const infoMesin = typeof skenario !== 'undefined' && skenario && skenario.mesin ? skenario.mesin : null;
+
+  const dataPemain = typeof pemain !== 'undefined' && pemain ? pemain : { jadwal: [], metrik: {} };
+  const dataSpt = typeof spt !== 'undefined' && spt ? spt : { jadwal: [], metrik: {} };
+  const dataEdd = typeof edd !== 'undefined' && edd ? edd : { jadwal: [], metrik: {} };
+
+  const mPemain = dataPemain.metrik || {};
+  const mSpt = dataSpt.metrik || {};
+  const mEdd = dataEdd.metrik || {};
+
+  const jPemain = Array.isArray(dataPemain.jadwal) ? dataPemain.jadwal : [];
+  const jSpt = Array.isArray(dataSpt.jadwal) ? dataSpt.jadwal : [];
+  const jEdd = Array.isArray(dataEdd.jadwal) ? dataEdd.jadwal : [];
+
+  const formatUrutan = (hasil, jadwalArr) => {
+    if (jadwalArr.length > 0) return jadwalArr.map(j => j.id).join(' → ');
+    if (Array.isArray(hasil.urutan)) return hasil.urutan.join(' → ');
+    return hasil.urutan ? String(hasil.urutan) : '-';
+  };
+
+  const skorAngka = typeof skor !== 'undefined' && skor !== null ? Number(skor) : 0;
+  const skorDisplay = Number.isInteger(skorAngka) ? String(skorAngka) : skorAngka.toFixed(1);
+  const progressWidth = Math.max(0, Math.min(100, skorAngka));
+  const statusClass = skorAngka >= 95 ? 'score-high' : skorAngka >= 80 ? 'score-mid' : 'score-low';
+  const barClass = skorAngka >= 95 ? 'bar-high' : skorAngka >= 80 ? 'bar-mid' : 'bar-low';
+
+  const badgeText = typeof badge !== 'undefined' && badge
+    ? badge
+    : (skorAngka >= 95 ? 'SPT Grandmaster' : skorAngka >= 85 ? 'Efficiency Ace' : skorAngka >= 75 ? 'Steady Planner' : 'Apprentice Scheduler');
+
+  const advisorObj = typeof advisor !== 'undefined' && advisor ? advisor : null;
+  let bottleneckText = '';
+  if (advisorObj && advisorObj.bottleneck) {
+    const b = advisorObj.bottleneck;
+    if (typeof b === 'string') {
+      bottleneckText = b;
+    } else if (typeof b === 'object') {
+      bottleneckText = b.pesan || b.deskripsi || b.alasan ||
+        (b.id ? `Job ${b.id}${b.nama ? ' (' + b.nama + ')' : ''}${b.tardiness !== undefined ? ' — terlambat ' + b.tardiness + ' jam' : ''}` : JSON.stringify(b));
+    }
+  }
+  const daftarSaran = advisorObj && Array.isArray(advisorObj.saran)
+    ? advisorObj.saran
+    : (advisorObj && typeof advisorObj.saran === 'string' ? [advisorObj.saran] : []);
+%>
+
+<!-- KARTU SKOR UTAMA -->
+<section class="banner-results p-4 p-lg-5 mb-4">
+  <div class="row align-items-center g-4">
+    <div class="col-lg-7">
+      <span class="badge rounded-pill badge-lime px-3 py-2 mb-3">
+        BADGE: <%= badgeText %>
+      </span>
+      <h1 class="font-display fw-bold text-white mb-2"><%= namaSkenario %></h1>
+      <p class="text-secondary mb-4">
+        Dieksekusi oleh <strong class="text-white"><%= namaManajer %></strong><%= departemen ? ' (' + departemen + ')' : '' %><% if (infoMesin) { %> &middot; <span class="font-mono-code"><%= infoMesin.id %></span> <%= infoMesin.nama %><% } %>
+      </p>
+
+      <div class="d-flex justify-content-between small text-secondary mb-2">
+        <span>Skor Efisiensi (70% Flow Time SPT + 30% Tardiness SPT)</span>
+        <span class="font-mono-code text-white fw-semibold"><%= skorDisplay %>%</span>
+      </div>
+      <div class="progress progress-track">
+        <div class="progress-bar <%= barClass %>" role="progressbar" data-width="<%= progressWidth %>"></div>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="stat-glass p-4 text-lg-end">
+        <div class="eyebrow-label mb-1">Skor Efisiensi</div>
+        <div class="score-giant mb-3 <%= statusClass %>"><%= skorDisplay %>%</div>
+        <div class="row g-2 pt-3 border-top border-white border-opacity-25 text-start">
+          <div class="col-6">
+            <div class="small text-secondary">Mean Flow Anda</div>
+            <div class="font-mono-code fw-bold text-white"><%= Number(mPemain.meanFlowTime || 0).toFixed(2) %> jam</div>
+          </div>
+          <div class="col-6">
+            <div class="small text-secondary">Mean Flow SPT</div>
+            <div class="font-mono-code fw-bold text-spt-hero"><%= Number(mSpt.meanFlowTime || 0).toFixed(2) %> jam</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BENTO PERBANDINGAN 3 STRATEGI (PUTIH + LIME HIJAU + ABU TERANG) -->
+<section class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="surface-card p-4 h-100">
+      <div class="eyebrow-label mb-1">Strategi Anda</div>
+      <div class="font-mono-code small fw-bold mb-3"><%= formatUrutan(dataPemain, jPemain) %></div>
+      <div class="d-flex justify-content-between small mb-1">
+        <span class="text-secondary">Mean Flow Time</span>
+        <span class="font-mono-code fw-bold"><%= Number(mPemain.meanFlowTime || 0).toFixed(2) %> j</span>
+      </div>
+      <div class="d-flex justify-content-between small mb-1">
+        <span class="text-secondary">Total Tardiness</span>
+        <span class="font-mono-code fw-bold"><%= Number(mPemain.totalTardiness || 0) %> j</span>
+      </div>
+      <div class="d-flex justify-content-between small mb-1">
+        <span class="text-secondary">Max Tardiness</span>
+        <span class="font-mono-code text-secondary"><%= Number(mPemain.maxTardiness || 0) %> j</span>
+      </div>
+      <div class="d-flex justify-content-between small">
+        <span class="text-secondary">Job Terlambat</span>
+        <span class="font-mono-code text-secondary"><%= Number(mPemain.jumlahTerlambat || 0) %> job</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- KARTU SOROTAN LIME KHAS GREENOVA -->
+  <div class="col-md-4">
+    <div class="card-lime p-4 h-100">
+      <div class="eyebrow-label mb-1">SPT (Optimal Mean Flow)</div>
+      <div class="font-mono-code small fw-bold mb-3"><%= formatUrutan(dataSpt, jSpt) %></div>
+      <div class="d-flex justify-content-between small mb-1">
+        <span class="text-muted-lime">Mean Flow Time</span>
+        <span class="font-mono-code fw-bold"><%= Number(mSpt.meanFlowTime || 0).toFixed(2) %> j</span>
+      </div>
+      <div class="d-flex justify-content-between small mb-1">
+        <span class="text-muted-lime">Total Tardiness</span>
+        <span class="font-mono-code fw-bold"><%= Number(mSpt.totalTardiness || 0) %> j</span>
+      </div>
+      <div class="d-flex justify-content-between small mb-1">
+        <span class="text-muted-lime">Max Tardiness</span>
+        <span class="font-mono-code text-muted-lime"><%= Number(mSpt.maxTardiness || 0) %> j</span>
+      </div>
+      <div class="d-flex justify-content-between small">
+        <span class="text-muted-lime">Job Terlambat</span>
+        <span class="font-mono-code text-muted-lime"><%= Number(mSpt.jumlahTerlambat || 0) %> job</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="surface-soft-card card-edd p-4 h-100">
+      <div class="eyebrow-label mb-1">EDD (Prioritas Due Date)</div>
+      <div class="font-mono-code small fw-bold mb-3"><%= formatUrutan(dataEdd, jEdd) %></div>
+      <div class="d-flex justify-content-between small mb-1">
+        <span class="text-secondary">Mean Flow Time</span>
+        <span class="font-mono-code fw-bold"><%= Number(mEdd.meanFlowTime || 0).toFixed(2) %> j</span>
+      </div>
+      <div class="d-flex justify-content-between small mb-1">
+        <span class="text-secondary">Total Tardiness</span>
+        <span class="font-mono-code text-edd fw-bold"><%= Number(mEdd.totalTardiness || 0) %> j</span>
+      </div>
+      <div class="d-flex justify-content-between small mb-1">
+        <span class="text-secondary">Max Tardiness</span>
+        <span class="font-mono-code text-secondary"><%= Number(mEdd.maxTardiness || 0) %> j</span>
+      </div>
+      <div class="d-flex justify-content-between small">
+        <span class="text-secondary">Job Terlambat</span>
+        <span class="font-mono-code text-secondary"><%= Number(mEdd.jumlahTerlambat || 0) %> job</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PANEL AI ADVISOR (BLOK KONTRAS GELAP) -->
+<section class="ai-panel p-4 p-lg-5 mb-4">
+  <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+    <div>
+      <span class="eyebrow-label mb-1">AI Diagnostic / Rule-Based Advisor</span>
+      <h4 class="font-display fw-bold text-white mb-0">Evaluasi Bottleneck &amp; Rekomendasi</h4>
+    </div>
+    <% if (advisorObj && advisorObj.level) { %>
+      <span class="badge rounded-pill badge-lime px-3 py-2 text-uppercase">
+        <%= advisorObj.level %>
+      </span>
+    <% } %>
+  </div>
+
+  <% if (advisorObj) { %>
+    <% if (bottleneckText) { %>
+      <p class="text-light mb-3"><span class="opacity-75">Deteksi Bottleneck:</span> <%= bottleneckText %></p>
+    <% } %>
+
+    <% if (daftarSaran.length > 0) { %>
+      <div class="eyebrow-label mb-2">Rekomendasi Perbaikan</div>
+      <ul class="mb-0 ps-3">
+        <% daftarSaran.forEach(item => { %>
+          <li class="mb-1 text-light"><%= typeof item === 'string' ? item : (item.pesan || JSON.stringify(item)) %></li>
+        <% }) %>
+      </ul>
+    <% } %>
+  <% } else { %>
+    <p class="text-light opacity-75 mb-0">Data analisis AI Advisor belum tersedia dari controller simulasi.</p>
+  <% } %>
+</section>
+
+<!-- TABEL PERBANDINGAN: PEMAIN VS SPT -->
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <div class="surface-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3 gap-2">
+        <div>
+          <span class="eyebrow-label">01 / Jadwal Anda</span>
+          <h5 class="font-display fw-bold mb-0">Urutan Pilihan Pemain</h5>
+        </div>
+        <span class="badge rounded-pill bg-dark text-white font-mono-code px-3 py-2">
+          F&#772; = <%= Number(mPemain.meanFlowTime || 0).toFixed(2) %>j
+        </span>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-editorial">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Job</th>
+              <th class="text-end">p<sub>i</sub></th>
+              <th class="text-end">d<sub>i</sub></th>
+              <th class="text-end">Mulai</th>
+              <th class="text-end">C<sub>i</sub></th>
+              <th class="text-end">T<sub>i</sub></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% jPemain.forEach(job => { %>
+              <tr class="<%= Number(job.tardiness) > 0 ? 'row-late' : '' %>">
+                <td class="text-secondary font-mono-code"><%= job.posisi %></td>
+                <td>
+                  <div class="fw-bold font-mono-code"><%= job.id %></div>
+                  <div class="text-secondary small"><%= job.nama %></div>
+                </td>
+                <td class="text-end font-mono-code"><%= job.waktuProses %></td>
+                <td class="text-end font-mono-code text-secondary"><%= job.dueDate %></td>
+                <td class="text-end font-mono-code text-secondary"><%= job.mulai %></td>
+                <td class="text-end font-mono-code fw-semibold"><%= job.selesai %></td>
+                <td class="text-end font-mono-code fw-bold <%= Number(job.tardiness) > 0 ? 'text-danger' : 'text-secondary' %>">
+                  <%= job.tardiness %>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+      <div class="small text-secondary mt-3">
+        Total Flow: <strong class="text-dark font-mono-code"><%= Number(mPemain.totalFlowTime || 0) %>j</strong> &middot;
+        Makespan: <strong class="text-dark font-mono-code"><%= Number(mPemain.makespan || 0) %>j</strong> &middot;
+        Total Tardiness: <strong class="text-dark font-mono-code"><%= Number(mPemain.totalTardiness || 0) %>j</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="surface-card card-spt p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3 gap-2">
+        <div>
+          <span class="eyebrow-label">02 / Benchmark Matematis</span>
+          <h5 class="font-display fw-bold mb-0">Urutan Optimal (SPT)</h5>
+        </div>
+        <span class="badge rounded-pill badge-spt font-mono-code px-3 py-2">
+          F&#772; = <%= Number(mSpt.meanFlowTime || 0).toFixed(2) %>j
+        </span>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-editorial">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Job</th>
+              <th class="text-end">p<sub>i</sub></th>
+              <th class="text-end">d<sub>i</sub></th>
+              <th class="text-end">Mulai</th>
+              <th class="text-end">C<sub>i</sub></th>
+              <th class="text-end">T<sub>i</sub></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% jSpt.forEach(job => { %>
+              <tr class="<%= Number(job.tardiness) > 0 ? 'row-late' : 'row-optimal-ok' %>">
+                <td class="text-secondary font-mono-code"><%= job.posisi %></td>
+                <td>
+                  <div class="fw-bold font-mono-code"><%= job.id %></div>
+                  <div class="text-secondary small"><%= job.nama %></div>
+                </td>
+                <td class="text-end font-mono-code"><%= job.waktuProses %></td>
+                <td class="text-end font-mono-code text-secondary"><%= job.dueDate %></td>
+                <td class="text-end font-mono-code text-secondary"><%= job.mulai %></td>
+                <td class="text-end font-mono-code fw-semibold"><%= job.selesai %></td>
+                <td class="text-end font-mono-code fw-bold <%= Number(job.tardiness) > 0 ? 'text-warning' : 'text-spt' %>">
+                  <%= job.tardiness %>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+      <div class="small text-secondary mt-3">
+        Total Flow: <strong class="text-dark font-mono-code"><%= Number(mSpt.totalFlowTime || 0) %>j</strong> &middot;
+        Makespan: <strong class="text-dark font-mono-code"><%= Number(mSpt.makespan || 0) %>j</strong> &middot;
+        Total Tardiness: <strong class="text-dark font-mono-code"><%= Number(mSpt.totalTardiness || 0) %>j</strong>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TABEL PEMBANDING EDD -->
+<section class="surface-card card-edd p-4 mb-5">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+      <span class="eyebrow-label">03 / Pembanding Due Date</span>
+      <h5 class="font-display fw-bold mb-0">Urutan Earliest Due Date (EDD)</h5>
+    </div>
+    <div class="d-flex gap-2">
+      <span class="badge rounded-pill badge-edd font-mono-code px-3 py-2">
+        F&#772; = <%= Number(mEdd.meanFlowTime || 0).toFixed(2) %>j
+      </span>
+      <span class="badge rounded-pill bg-dark text-white font-mono-code px-3 py-2">
+        T = <%= Number(mEdd.totalTardiness || 0) %>j
+      </span>
+    </div>
+  </div>
+
+  <p class="text-secondary small mb-3">
+    SPT optimal untuk meminimalkan <em>Mean Flow Time</em>, tetapi tidak selalu meminimalkan keterlambatan. EDD mengurutkan pesanan berdasarkan <em>due date</em> paling awal untuk membandingkan selisih <em>tardiness</em>.
+  </p>
+
+  <div class="table-responsive">
+    <table class="table table-editorial">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Kode</th>
+          <th>Nama Pesanan</th>
+          <th class="text-end">p<sub>i</sub></th>
+          <th class="text-end">d<sub>i</sub></th>
+          <th class="text-end">Mulai</th>
+          <th class="text-end">C<sub>i</sub></th>
+          <th class="text-end">T<sub>i</sub></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% jEdd.forEach(job => { %>
+          <tr class="<%= Number(job.tardiness) > 0 ? 'row-late' : '' %>">
+            <td class="text-secondary font-mono-code"><%= job.posisi %></td>
+            <td class="fw-bold font-mono-code"><%= job.id %></td>
+            <td class="fw-medium"><%= job.nama %></td>
+            <td class="text-end font-mono-code"><%= job.waktuProses %></td>
+            <td class="text-end font-mono-code text-secondary"><%= job.dueDate %></td>
+            <td class="text-end font-mono-code text-secondary"><%= job.mulai %></td>
+            <td class="text-end font-mono-code fw-semibold"><%= job.selesai %></td>
+            <td class="text-end font-mono-code fw-bold <%= Number(job.tardiness) > 0 ? 'text-warning' : 'text-edd' %>">
+              <%= job.tardiness %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- AKSI NAVIGASI -->
+<div class="d-flex flex-wrap justify-content-center gap-3">
+  <a href="/simulation?playerId=<%= typeof player !== 'undefined' && player && player.id ? player.id : '' %>&skenarioId=<%= typeof skenario !== 'undefined' && skenario && skenario.id ? skenario.id : '' %>" class="btn btn-pill-light px-5">
+    Main Ulang Skenario Ini
+  </a>
+  <a href="/simulation?playerId=<%= typeof player !== 'undefined' && player && player.id ? player.id : '' %>" class="btn btn-pill-outline px-4">
+    Pilih Skenario Lain
+  </a>
+  <a href="/" class="btn btn-pill-dark px-4">Kembali ke Lobby &amp; Leaderboard</a>
+</div>
+
+<script>
+  document.querySelectorAll('.progress-bar[data-width]').forEach((bar) => {
+    bar.style.width = `${bar.dataset.width}%`;
+  });
+</script>
