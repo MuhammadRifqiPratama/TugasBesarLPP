@@ -1,0 +1,41 @@
+[
+  {
+    "id": "mudah",
+    "nama": "Bengkel Bubut (Mudah)",
+    "mesin": { "id": "M1", "nama": "Mesin Bubut" },
+    "jobs": [
+      { "id": "J1", "nama": "Poros Roda", "waktuProses": 6, "dueDate": 8 },
+      { "id": "J2", "nama": "Baut Khusus", "waktuProses": 2, "dueDate": 6 },
+      { "id": "J3", "nama": "Bushing", "waktuProses": 4, "dueDate": 12 },
+      { "id": "J4", "nama": "Ring Spacer", "waktuProses": 3, "dueDate": 15 }
+    ]
+  },
+  {
+    "id": "sedang",
+    "nama": "Percetakan Kemasan (Sedang)",
+    "mesin": { "id": "M2", "nama": "Mesin Cetak Offset" },
+    "jobs": [
+      { "id": "J1", "nama": "Dus Makanan", "waktuProses": 7, "dueDate": 10 },
+      { "id": "J2", "nama": "Label Botol", "waktuProses": 3, "dueDate": 18 },
+      { "id": "J3", "nama": "Paper Bag", "waktuProses": 5, "dueDate": 9 },
+      { "id": "J4", "nama": "Stiker", "waktuProses": 2, "dueDate": 20 },
+      { "id": "J5", "nama": "Katalog", "waktuProses": 8, "dueDate": 28 },
+      { "id": "J6", "nama": "Kartu Nama", "waktuProses": 1, "dueDate": 14 }
+    ]
+  },
+  {
+    "id": "sulit",
+    "nama": "Pabrik Komponen CNC (Sulit)",
+    "mesin": { "id": "M3", "nama": "Mesin CNC Milling" },
+    "jobs": [
+      { "id": "J1", "nama": "Bracket", "waktuProses": 9, "dueDate": 15 },
+      { "id": "J2", "nama": "Flange", "waktuProses": 4, "dueDate": 30 },
+      { "id": "J3", "nama": "Housing", "waktuProses": 12, "dueDate": 25 },
+      { "id": "J4", "nama": "Pulley", "waktuProses": 6, "dueDate": 12 },
+      { "id": "J5", "nama": "Gear Blank", "waktuProses": 10, "dueDate": 50 },
+      { "id": "J6", "nama": "Cover Plate", "waktuProses": 3, "dueDate": 40 },
+      { "id": "J7", "nama": "Coupling", "waktuProses": 7, "dueDate": 22 },
+      { "id": "J8", "nama": "Pin Set", "waktuProses": 2, "dueDate": 35 }
+    ]
+  }
+]

@@ -17,7 +17,7 @@ app.use(express.static('public'));
 
 // Gunakan Routes
 app.use('/', playerRoutes);
-
+app.use('/simulasi', require('./routes/simRoutes'));
 
 async function startServer() {
   try {
